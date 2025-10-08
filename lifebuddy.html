@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Buddy - Interactive Experience</title>
+    <!-- Chosen Palette: Calm Neutrals & Friendly Teal -->
+    <!-- Application Structure Plan: The SPA is designed as a top-to-bottom narrative journey. It begins with a hero section explaining the "why," moves to a central interactive "Social Hub" where users manage connections (the "what"), transitions to a series of "Companion Demos" allowing users to experience the core features firsthand (the "how"), visualizes the robot connection, and concludes with the underlying technology. This thematic, scrollable structure was chosen over simple tabs to create a more engaging, story-driven exploration of the product's value, guiding the user logically from concept to application. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Friend contact frequency. Goal: Inform/Nudge. Viz: Horizontal Bar Chart. Interaction: Hover for details. Justification: Makes the abstract concept of "losing touch" tangible and data-driven. Library: Chart.js.
+        - Report Info: Gift suggestions, Rant Buddy, Decision Helper. Goal: Engage/Demonstrate. Viz: Interactive HTML forms & chat interfaces. Interaction: User input triggers dynamic JS-generated responses. Justification: Allows users to actively experience the app's core features, which is more powerful than passive reading. Method: Vanilla JS.
+        - Report Info: Robot control (lights, sounds, movement). Goal: Visualize/Organize. Viz: HTML/CSS robot diagram with buttons. Interaction: Clicks trigger CSS style changes on the diagram. Justification: Makes the app-to-robot connection clear and interactive. Method: Vanilla JS & CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f5f5f4; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        .glass-card { background-color: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+    </style>
+</head>
+<body class="text-stone-800">
+
+    <nav class="sticky top-0 z-50 bg-white/70 backdrop-blur-lg shadow-md">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <span class="text-2xl font-bold text-teal-600">Life Buddy</span>
+                <div class="hidden md:flex md:space-x-8">
+                    <a href="#hub" class="text-stone-600 hover:text-teal-600 transition">Social Hub</a>
+                    <a href="#demos" class="text-stone-600 hover:text-teal-600 transition">Features</a>
+                    <a href="#robot" class="text-stone-600 hover:text-teal-600 transition">The Robot</a>
+                    <a href="#tech" class="text-stone-600 hover:text-teal-600 transition">How It Works</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-4 md:p-8">
+
+        <section id="hero" class="text-center py-16">
+            <h1 class="text-5xl md:text-6xl font-bold tracking-tight">Your Colorful Friend for <span class="text-teal-600">Stronger Bonds</span>.</h1>
+            <p class="mt-6 text-lg text-stone-600 max-w-2xl mx-auto">Life Buddy is a smart companion designed to help you nurture the relationships that matter most. It's more than an app—it's a friendly nudge, a thoughtful helper, and a supportive friend, all powered by smart technology to bridge the gap between good intentions and meaningful actions.</p>
+        </section>
+
+        <section id="hub" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold">Your Social Hub</h2>
+                <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">This is your command center for daily connections. See upcoming events, manage your important people, and visualize your social habits all in one place.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-1 space-y-8">
+                    <div class="glass-card p-6 rounded-2xl shadow-lg">
+                        <h3 class="font-bold text-xl mb-3 text-teal-700">Today's Focus</h3>
+                        <p class="text-stone-600 mb-4">A quick look at what's important today.</p>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="font-semibold">Next Up: Aarav's Birthday</p>
+                                <p class="text-sm text-stone-500">October 15th - 7 days to go!</p>
+                            </div>
+                            <div class="border-t border-stone-300 pt-4">
+                                <p class="font-semibold">Daily Challenge</p>
+                                <p class="text-sm text-stone-500">Share a happy memory with an old friend today.</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="glass-card p-6 rounded-2xl shadow-lg">
+                        <h3 class="font-bold text-xl mb-3 text-teal-700">My Connections</h3>
+                        <p class="text-stone-600 mb-4">A list of your important people. Click to see details or add someone new.</p>
+                        <div id="friends-list" class="space-y-2"></div>
+                        <button id="add-friend-modal-btn" class="mt-4 w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg transition">Add Connection</button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2 glass-card p-6 rounded-2xl shadow-lg flex flex-col">
+                    <h3 class="font-bold text-xl text-center mb-3 text-teal-700">Connection Frequency</h3>
+                    <p class="text-center text-stone-600 mb-4">A simple chart to visualize how recently you've contacted your connections. A friendly reminder to reach out!</p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="contactChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="demos" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold">Companion Demos</h2>
+                <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">Reading about features is one thing, but trying them is another. Interact with these demos to see how Life Buddy helps you in real-life situations.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="glass-card p-6 rounded-2xl shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-teal-700">Gift Suggester</h3>
+                    <p class="text-stone-600 mb-4">Stuck on what to get someone? Select a friend and an occasion to get a thoughtful, personalized gift idea.</p>
+                    <select id="gift-friend-select" class="w-full p-2 border border-stone-300 rounded-lg mb-2"></select>
+                    <select id="gift-occasion-select" class="w-full p-2 border border-stone-300 rounded-lg mb-4">
+                        <option>Birthday</option><option>Anniversary</option><option>Just Because</option>
+                    </select>
+                    <button id="suggest-gift-btn" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg transition">Get Idea</button>
+                    <div id="gift-suggestion" class="mt-4 bg-teal-50 p-3 rounded-lg text-teal-800 hidden"></div>
+                </div>
+
+                <div class="lg:col-span-2 glass-card p-6 rounded-2xl shadow-lg flex flex-col">
+                    <h3 class="font-bold text-xl mb-3 text-teal-700">Rant Buddy</h3>
+                     <p class="text-stone-600 mb-4">Need to vent? Your Rant Buddy is here to listen without judgment. Type a message to see how it responds.</p>
+                    <div id="chat-window" class="flex-grow bg-white/50 h-64 rounded-lg p-3 space-y-3 overflow-y-auto mb-4 border border-stone-200"></div>
+                    <div class="flex">
+                        <input id="chat-input" type="text" placeholder="Type here..." class="flex-grow p-2 border border-stone-300 rounded-l-lg">
+                        <button id="send-chat-btn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold p-2 rounded-r-lg">Send</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="robot" class="py-16">
+             <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold">The Physical Companion</h2>
+                <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">Life Buddy isn't just an app; it's a physical robot that brings notifications to life with color, sound, and motion. Click the buttons below to simulate its reactions.</p>
+            </div>
+             <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                <div id="robot-display" class="relative w-48 h-64 bg-stone-200 rounded-t-full rounded-b-xl flex flex-col items-center p-4 border-4 border-stone-400">
+                    <div id="robot-led" class="w-16 h-16 bg-stone-400 rounded-full mb-4 transition-colors duration-500 border-4 border-stone-300"></div>
+                    <div class="w-32 h-8 bg-stone-300 rounded"></div>
+                    <div id="robot-arm" class="absolute top-24 -left-12 w-4 h-16 bg-stone-300 rounded-full origin-top-right transition-transform duration-500"></div>
+                    <p id="robot-status" class="absolute bottom-4 text-sm font-medium text-stone-600">Status: Idle</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 max-w-sm">
+                    <button data-action="glow-happy" class="robot-btn bg-yellow-400 hover:bg-yellow-500 text-stone-800 font-bold py-2 px-4 rounded-lg">Happy Glow</button>
+                    <button data-action="glow-calm" class="robot-btn bg-sky-400 hover:bg-sky-500 text-stone-800 font-bold py-2 px-4 rounded-lg">Calm Glow</button>
+                    <button data-action="wave" class="robot-btn bg-orange-400 hover:bg-orange-500 text-stone-800 font-bold py-2 px-4 rounded-lg">Wave Hand</button>
+                    <button data-action="alert" class="robot-btn bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg">Alert</button>
+                    <button data-action="reset" class="robot-btn bg-stone-400 hover:bg-stone-500 text-white font-bold py-2 px-4 rounded-lg">Reset</button>
+                </div>
+             </div>
+        </section>
+        
+        <section id="tech" class="py-16 text-center">
+            <h2 class="text-4xl font-bold">How It All Works</h2>
+            <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">Life Buddy combines a smart application brain with an expressive hardware body. The core logic, powered by Java, manages your data and reminders. It connects to AI services for intelligent chat and suggestions, and sends commands to an ESP32 microcontroller in the robot to create physical reactions, bridging the digital and physical worlds.</p>
+        </section>
+    </main>
+    
+    <div id="friend-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full">
+            <h3 class="text-2xl font-bold mb-4">Add a New Connection</h3>
+            <p class="text-stone-600 mb-6">Enter the details of the person you want to add.</p>
+            <input type="text" placeholder="Name" class="w-full p-2 border border-stone-300 rounded-lg mb-4">
+            <input type="text" placeholder="Birthday (e.g., Oct 15)" class="w-full p-2 border border-stone-300 rounded-lg mb-4">
+            <input type="text" placeholder="Likes (e.g., Football, Gardening)" class="w-full p-2 border border-stone-300 rounded-lg mb-4">
+            <div class="flex gap-4">
+                <button id="close-modal-btn" class="w-full bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold py-2 px-4 rounded-lg transition">Cancel</button>
+                <button class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg transition">Save</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const friends = [
+        { name: 'Aarav', birthday: 'Oct 15', likes: 'Football', lastContact: 7 },
+        { name: 'Priya', birthday: 'Dec 2', likes: 'Hiking', lastContact: 22 },
+        { name: 'Grandma', birthday: 'Jan 12', likes: 'Gardening', lastContact: 45 },
+        { name: 'Senapati', birthday: 'Mar 28', likes: 'Coding', lastContact: 3 },
+    ];
+
+    const friendsList = document.getElementById('friends-list');
+    const giftFriendSelect = document.getElementById('gift-friend-select');
+
+    function renderFriends() {
+        friends.sort((a, b) => a.name.localeCompare(b.name));
+        friendsList.innerHTML = friends.map(f => `<div class="p-2 glass-card rounded-lg cursor-pointer hover:bg-teal-100"><p class="font-semibold">${f.name}</p></div>`).join('');
+        giftFriendSelect.innerHTML = friends.map(f => `<option>${f.name}</option>`).join('');
+    }
+
+    const ctx = document.getElementById('contactChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: friends.map(f => f.name),
+            datasets: [{
+                label: 'Days Since Last Contact',
+                data: friends.map(f => f.lastContact),
+                backgroundColor: 'rgba(20, 184, 166, 0.6)',
+                borderColor: 'rgba(13, 148, 136, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.dataset.label}: ${context.raw} days`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+
+    const addFriendModalBtn = document.getElementById('add-friend-modal-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const friendModal = document.getElementById('friend-modal');
+    addFriendModalBtn.addEventListener('click', () => friendModal.classList.remove('hidden') || friendModal.classList.add('flex'));
+    closeModalBtn.addEventListener('click', () => friendModal.classList.add('hidden') || friendModal.classList.remove('flex'));
+    friendModal.addEventListener('click', (e) => {
+        if (e.target === friendModal) {
+            friendModal.classList.add('hidden') || friendModal.classList.remove('flex');
+        }
+    });
+    
+    const suggestGiftBtn = document.getElementById('suggest-gift-btn');
+    const giftSuggestionDiv = document.getElementById('gift-suggestion');
+    suggestGiftBtn.addEventListener('click', () => {
+        const selectedFriendName = giftFriendSelect.value;
+        const friend = friends.find(f => f.name === selectedFriendName);
+        giftSuggestionDiv.innerHTML = `For a ${friend.likes.toLowerCase()} fan, how about a new book or a cool gadget related to their hobby?`;
+        giftSuggestionDiv.classList.remove('hidden');
+    });
+
+    const chatWindow = document.getElementById('chat-window');
+    const chatInput = document.getElementById('chat-input');
+    const sendChatBtn = document.getElementById('send-chat-btn');
+    const sendChatMessage = () => {
+        const msg = chatInput.value.trim();
+        if (!msg) return;
+        chatWindow.innerHTML += `<div class="flex justify-end"><div class="bg-stone-200 p-2 rounded-lg max-w-xs">${msg}</div></div>`;
+        chatInput.value = '';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        setTimeout(() => {
+            let botResponse = "That's interesting. Tell me more about it.";
+            if (msg.toLowerCase().includes('stress') || msg.toLowerCase().includes('exam')) {
+                botResponse = "I hear you. Exams can be overwhelming, but remember you're doing your best. Taking small breaks can help!";
+            } else if (msg.toLowerCase().includes('confused') || msg.toLowerCase().includes('decision')) {
+                botResponse = "It's normal to feel conflicted. What are the pros and cons of each option?";
+            }
+            chatWindow.innerHTML += `<div class="flex justify-start"><div class="bg-teal-600 text-white p-2 rounded-lg max-w-xs">${botResponse}</div></div>`;
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }, 1200);
+    };
+    sendChatBtn.addEventListener('click', sendChatMessage);
+    chatInput.addEventListener('keypress', (e) => e.key === 'Enter' && sendChatMessage());
+
+    const robotBtns = document.querySelectorAll('.robot-btn');
+    const robotLed = document.getElementById('robot-led');
+    const robotArm = document.getElementById('robot-arm');
+    const robotStatus = document.getElementById('robot-status');
+    const resetRobot = () => {
+        robotLed.style.backgroundColor = '';
+        robotArm.style.transform = 'rotate(0deg)';
+        robotStatus.textContent = 'Status: Idle';
+    };
+    robotBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const action = btn.dataset.action;
+            resetRobot();
+            if (action === 'glow-happy') {
+                robotLed.style.backgroundColor = '#facc15';
+                robotStatus.textContent = 'Status: Happy!';
+            } else if (action === 'glow-calm') {
+                robotLed.style.backgroundColor = '#38bdf8';
+                robotStatus.textContent = 'Status: Calm';
+            } else if (action === 'wave') {
+                robotArm.style.transform = 'rotate(-45deg)';
+                robotStatus.textContent = 'Status: Waving';
+            } else if (action === 'alert') {
+                robotLed.style.backgroundColor = '#ef4444';
+                robotStatus.textContent = 'Status: Alert!';
+            }
+        });
+    });
+
+    renderFriends();
+});
+</script>
+</body>
+</html>
+
